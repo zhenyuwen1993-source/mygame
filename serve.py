@@ -1,12 +1,21 @@
 """局域网服务：提供 dist/emberloot.html 和 AI 铁匠接口。用法：python3 serve.py [端口]"""
-import gzip, json, os, socket, sys, threading
+import gzip, json, os, socket, subprocess, sys, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 # 项目里有虚拟环境时自动切过去，这样直接用 python3 启动也能找到 anthropic SDK
-_venv = Path(__file__).resolve().parent / ".venv"
-if (_venv / "bin/python").exists() and Path(sys.prefix).resolve() != _venv.resolve():
-    os.execv(str(_venv / "bin/python"), [str(_venv / "bin/python"), *sys.argv])
+_root = Path(__file__).resolve().parent / ".venv"
+_py = _root / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+if _py.exists() and Path(sys.prefix).resolve() != _root.resolve():
+    if os.name == "nt":  # Windows 的 execv 会让终端提前返回，改用子进程
+        try:
+            sys.exit(subprocess.call([str(_py), *sys.argv]))
+        except KeyboardInterrupt:
+            sys.exit(0)
+    os.execv(str(_py), [str(_py), *sys.argv])
+for _s in (sys.stdout, sys.stderr):  # Windows 重定向输出时默认编码可能打不出中文
+    if _s is not None:
+        _s.reconfigure(encoding="utf-8", errors="replace")
 
 from smith import MODEL, PER_DAY, PER_PLAYER, Smith
 

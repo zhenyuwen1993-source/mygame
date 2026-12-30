@@ -2,3 +2,8 @@
 __pycache__/
 .smith-usage.*
 .DS_Store
+
+.env*
+venv/
+node_modules/
+*.log

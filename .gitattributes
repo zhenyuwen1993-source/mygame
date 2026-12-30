@@ -1,0 +1,2 @@
+# build.mjs 按 LF 换行匹配，Windows 上也保持 LF
+* text=auto eol=lf

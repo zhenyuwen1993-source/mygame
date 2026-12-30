@@ -19,6 +19,15 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 python3 serve.py
 ```
 
+Windows（PowerShell）：
+
+```powershell
+py -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+ant auth login   # 或者设置 ANTHROPIC_API_KEY
+py serve.py
+```
+
 环境变量：`SMITH_PER_PLAYER` 每台设备每天次数（默认 10），`SMITH_PER_DAY` 全部玩家每天合计（默认 100），`SMITH_TIMEOUT` 超时秒数（默认 45）。计数存在 `.smith-usage.json`。
 
 | 文件 | 内容 |
