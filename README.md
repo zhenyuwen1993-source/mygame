@@ -6,7 +6,7 @@
 - 局域网：`python3 serve.py`（默认端口 8090），把打印出的地址发给别人。只提供打包后的页面
 - 开发：`python3 -m http.server 8765`，然后打开 http://localhost:8765
 - 打包：`node build.mjs`，产物是单个 HTML，可上传到任意静态托管
-- 测试机器人：网址加 `?bot=1&hero=war`（war / ran / mag；数字是倍速）。机器人会写入同一份存档
+- 测试机器人：网址加 `?bot=1&hero=war`（war 牛马 / ran 猪狗 / mag 鸡鸭 / leek 韭菜；数字是倍速）。机器人会写入同一份存档
 - 强制触屏界面：网址加 `?touch`
 
 ## 位面与装备

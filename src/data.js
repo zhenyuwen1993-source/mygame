@@ -211,9 +211,11 @@ const TQ = [[0, 1, '普通'], [2, 1.6, '稀有'], [3, 2.4, '史诗']];
 
 /* ============================================================ 角色 ============================================================ */
 const HERO = {
-  war: { n: '破誓者', cls: '战士', w: 'sw0', s: 'blades', st: { hp: 30, armor: 5, meleeD: 12 }, d: '生命 +30 · 护甲 +5 · 近战伤害 +12%', col: { hair: 0xb8432a, main: 0x8a94a8, dark: 0x4c5570, trim: 0xe0a03a, cape: 0xa62f38 } },
-  ran: { n: '林语者', cls: '游侠', w: 'bo0', s: 'mist', st: { crit: 8, ms: 8, dash: 1 }, d: '暴击 +8% · 移速 +8% · 闪避次数 +1', col: { hair: 0xe8c060, main: 0x4f8a4a, dark: 0x2c4f3a, trim: 0xd8b060, cape: 0x2f6a58 } },
-  mag: { n: '余烬术士', cls: '法师', w: 'st0', s: 'meteor', st: { skill: 25, cdr: 10 }, d: '卷轴伤害 +25% · 冷却 -10%', col: { hair: 0x3a2a58, main: 0x5a4ab0, dark: 0x35286e, trim: 0xf0b840, cape: 0x7a3ab0 } },
+  /* 编号 war/ran/mag/leek 写在存档里，不要改。an 是两个可切换的形象，pv 是专属被动（逻辑在 game.js） */
+  war: { n: '社畜打工人', cls: '牛马', an: ['牛', '马'], w: 'sw0', s: 'blades', st: { hp: 30, armor: 5, meleeD: 12 }, d: '生命 +30 · 护甲 +5 · 近战伤害 +12%', pv: ['加班', '血越少伤害越高，最多 +35%'], col: { hair: 0x3a2a26, main: 0xe4eaf2, dark: 0x343f58, trim: 0x2f6ad8, cape: 0x4a5a78 } },
+  ran: { n: '无业游民', cls: '猪狗', an: ['猪', '狗'], w: 'bo0', s: 'mist', st: { crit: 8, ms: 8, dash: 1 }, d: '暴击 +8% · 移速 +8% · 闪避次数 +1', pv: ['躺平', '站着不动时，每秒回复 2% 生命'], col: { hair: 0x5a4034, main: 0x4f9a6a, dark: 0x3a6ab0, trim: 0xf0a040, cape: 0xd8503a } },
+  mag: { n: '阿谀奉承之辈', cls: '鸡鸭', an: ['鸡', '鸭'], w: 'st0', s: 'meteor', st: { skill: 25, cdr: 10 }, d: '卷轴伤害 +25% · 冷却 -10%', pv: ['捧杀', '对精英和首领伤害 +20%，商店八折'], col: { hair: 0x2a2230, main: 0x6a3a8a, dark: 0x3a2450, trim: 0xf0b840, cape: 0xc83a4a } },
+  leek: { n: '被收割者', cls: '韭菜', an: ['韭菜', '韭黄'], w: 'or0', s: 'clone', st: { gold: 25, luck: 12, regen: 1 }, d: '金币 +25% · 幸运 +12 · 每秒回复 +1', pv: ['割了还会长', '每层一次，倒下后长回来，但被割走一半金币'], col: { hair: 0x3f9a3a, main: 0xf4efe6, dark: 0x46608a, trim: 0xe0403a, cape: 0x3f9a3a } },
 };
 /* 永久升级 */
 const META = [
