@@ -19,7 +19,7 @@ const R = (() => {
   const STRIDE = 20, MAXI = 12000, MAXFX = 4000, MAXL = 24, SHN = 1024, SHR = 17;
   let gl, cv, W = 480, H = 270, scale = 3, PPU = 32, hq = true;
   let pMain, pShadow, pFx, pBright, pBlur, pPost, pBlit;
-  let vaoS, vaoF, bufS, bufF, nS = 0, nF = 0; const G3 = [0, 1, 2].map(() => ({ a: new Float32Array(MAXI * 20), n: 0, buf: null, vao: null, cnt: 36 })); // 方块 / 圆柱 / 球
+  let chunks = [], boxGeo, vaoF, bufF, nS = 0, nF = 0; const G3 = [0, 1, 2].map(() => ({ a: new Float32Array(MAXI * 20), n: 0, buf: null, vao: null, cnt: 36 })); // 方块 / 圆柱 / 球
   const fxb = new Float32Array(MAXFX * STRIDE);
   let fMain, tCol, tNor, tDep, fShadow, tSh, fB1, tB1, fB2, tB2, fPost, tPost;
   const lights = new Float32Array(MAXL * 4), lcols = new Float32Array(MAXL * 4); let nL = 0;
@@ -166,9 +166,9 @@ void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(uA,p,0).rgb;float d
     for (let i = 0; i < NS; i++) { const [x0, z0] = ring(i), [x1, z1] = ring(i + 1), v = (x, y, z) => cy.push(x, y, z, x * 2, 0, z * 2); v(x0, -.5, z0); v(x0, .5, z0); v(x1, .5, z1); v(x0, -.5, z0); v(x1, .5, z1); v(x1, -.5, z1); cy.push(0, .5, 0, 0, 1, 0, x1, .5, z1, 0, 1, 0, x0, .5, z0, 0, 1, 0, 0, -.5, 0, 0, -1, 0, x0, -.5, z0, 0, -1, 0, x1, -.5, z1, 0, -1, 0); }
     for (let j = 0; j < NV; j++) for (let i = 0; i < NS; i++) { const q = (a, b) => { const f = b / NV * Math.PI, y = -Math.cos(f), k = Math.sin(f), [x, z] = ring(a); return [x * k, y * .5, z * k, x * 2 * k, y, z * 2 * k]; }; const a = q(i, j), b = q(i, j + 1), c = q(i + 1, j + 1), d = q(i + 1, j); sp.push(...a, ...b, ...c, ...a, ...c, ...d); }
     const geos = [geo, mkGeo(cy), mkGeo(sp)]; G3[1].cnt = cy.length / 6; G3[2].cnt = sp.length / 6;
-    bufS = gl.createBuffer(); bufF = gl.createBuffer(); for (const g3 of G3) { g3.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, g3.buf); gl.bufferData(gl.ARRAY_BUFFER, g3.a.byteLength, gl.DYNAMIC_DRAW); }
+    boxGeo = geo; bufF = gl.createBuffer(); for (const g3 of G3) { g3.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, g3.buf); gl.bufferData(gl.ARRAY_BUFFER, g3.a.byteLength, gl.DYNAMIC_DRAW); }
     gl.bindBuffer(gl.ARRAY_BUFFER, bufF); gl.bufferData(gl.ARRAY_BUFFER, fxb.byteLength, gl.DYNAMIC_DRAW);
-    vaoS = mkVao(geo, bufS); G3.forEach((g3, i) => { g3.vao = mkVao(geos[i], g3.buf); }); vaoF = mkVao(geo, bufF);
+    G3.forEach((g3, i) => { g3.vao = mkVao(geos[i], g3.buf); }); vaoF = mkVao(geo, bufF);
     tSh = tex(SHN, SHN, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
     fShadow = fbo([], tSh);
@@ -233,9 +233,9 @@ void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(uA,p,0).rgb;float d
     get lightRoom() { return MAXL - nL; },
     /* 静态关卡几何：list = [[M|null,x,y,z,sx,sy,sz,col,em,style], ...] */
     setStatic(list) {
-      const a = new Float32Array(Math.max(1, list.length) * STRIDE);
-      list.forEach((b, i) => put(a, i, b[0] || ID, b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8] || 0, b[9] || 0, (i * .37) % 5, 0, 0));
-      nS = list.length; gl.bindBuffer(gl.ARRAY_BUFFER, bufS); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
+      for (const c of chunks) { gl.deleteVertexArray(c.vao); gl.deleteBuffer(c.buf); } chunks = []; nS = list.length; const by = new Map();
+      list.forEach((b, i) => { const M = b[0], x = M ? M[3] : b[1], z = M ? M[11] : b[3], k = Math.floor(x / 16) * 1000 + Math.floor(z / 16); let l = by.get(k); if (!l) by.set(k, l = { x: Math.floor(x / 16) * 16 + 8, z: Math.floor(z / 16) * 16 + 8, i: [] }); l.i.push(i); });
+      for (const c of by.values()) { const a = new Float32Array(c.i.length * STRIDE); c.i.forEach((i, n) => { const b = list[i]; put(a, n, b[0] || ID, b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8] || 0, b[9] || 0, (i * .37) % 5, 0, 0); }); const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); chunks.push({ x: c.x, z: c.z, n: c.i.length, buf, vao: mkVao(boxGeo, buf) }); }
     },
     begin(t) { time = t; nF = nL = 0; for (const g3 of G3) g3.n = 0; pi = 0; api.flash = 0; api.tint = null; },
     setVignette(k, col) { vig = k; if (col) vigCol = col; }, setSat(s) { sat = s; },
@@ -256,7 +256,7 @@ void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(uA,p,0).rgb;float d
     render(fx, fz, out) {
       for (const g3 of G3) if (g3.n) { gl.bindBuffer(gl.ARRAY_BUFFER, g3.buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, g3.a, 0, g3.n * STRIDE); }
       gl.bindBuffer(gl.ARRAY_BUFFER, bufF); gl.bufferSubData(gl.ARRAY_BUFFER, 0, fxb, 0, nF * STRIDE);
-      const scene = () => { if (nS && !out) { gl.bindVertexArray(vaoS); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, nS); } for (const g3 of G3) if (g3.n) { gl.bindVertexArray(g3.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, g3.cnt, g3.n); } };
+      const far = 13 + hyp(W / PPU / 2, H / PPU / 1.286), scene = () => { if (nS && !out) for (const c of chunks) if (hyp(c.x - fx, c.z - fz) < far) { gl.bindVertexArray(c.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, c.n); } for (const g3 of G3) if (g3.n) { gl.bindVertexArray(g3.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, g3.cnt, g3.n); } };
       /* 阴影 */
       const k = SHN / (2 * SHR); const f = SL.map(v => -v); let r = [-f[2], 0, f[0]]; const rl = hyp(...r); r = r.map(v => v / rl);
       const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
@@ -333,14 +333,14 @@ const Snd = (() => {
     fuse: () => { tone(200, 1200, .6, 'sawtooth', .13); [784, 988, 1318].forEach((f, i) => tone(f, f, .3, 'triangle', .22, .55 + i * .08)); },
   };
   /* 小调随机琶音 + 低音，Boss 战加鼓点 */
-  const SC = [0, 3, 5, 7, 10, 12, 15], ROOT = [0, 0, -4, -4, 3, 3, -2, -2];
+  let SC = [0, 3, 5, 7, 10, 12, 15], lead = 'triangle'; const ROOT = [0, 0, -4, -4, 3, 3, -2, -2];
   function seq() {
     if (!ac || ac.state !== 'running') return; if (nextT < ac.currentTime - 1) nextT = ac.currentTime;
     while (nextT < ac.currentTime + .15) {
       const at = nextT - ac.currentTime, bar = Math.floor(step / 16) % 8, root = 110 * Math.pow(2, ROOT[bar] / 12), s16 = step % 16, n = k => root * Math.pow(2, k / 12), boss = mood === 2;
       if (musOn) {
         if (s16 === 0) { tone(root / 2, root / 2, 2.2, 'triangle', .5, at, mus); tone(n(7), n(7), 2, 'sine', .12, at, mus); }
-        if (boss ? s16 % 2 === 0 : [0, 3, 6, 10, 12].includes(s16) && Math.random() < (mood ? .8 : .6)) { const f = n(SC[(step * 5 + bar * 3) % 7]) * (boss ? 1 : 2); tone(f, f, .35, boss ? 'square' : 'triangle', boss ? .1 : .22, at, mus); }
+        if (boss ? s16 % 2 === 0 : [0, 3, 6, 10, 12].includes(s16) && Math.random() < (mood ? .8 : .6)) { const f = n(SC[(step * 5 + bar * 3) % 7]) * (boss ? 1 : 2); tone(f, f, .35, boss ? 'square' : lead, boss ? .1 : lead === 'sawtooth' ? .07 : .22, at, mus); }
         if (mood && (s16 === 0 || s16 === 8 || boss && s16 === 6)) tone(110, 38, .16, 'sine', .8, at, mus);
         if (mood && s16 % 4 === 2) noise(.04, 6000, boss ? .22 : .1, 1, 'highpass', 6000, at, mus);
         if (boss && (s16 === 4 || s16 === 12)) noise(.13, 2200, .4, 1, 'bandpass', 900, at, mus);
@@ -349,7 +349,7 @@ const Snd = (() => {
     }
   }
   return {
-    init, play(n, gap = .04) { if (!ac || !on || ac.state !== 'running') return; const t = ac.currentTime; if (last[n] && t - last[n] < gap) return; last[n] = t; FX[n] && FX[n](); }, mood(m) { mood = m; },
+    init, play(n, gap = .04) { if (!ac || !on || ac.state !== 'running') return; const t = ac.currentTime; if (last[n] && t - last[n] < gap) return; last[n] = t; FX[n] && FX[n](); }, mood(m) { mood = m; }, theme(w) { SC = w === 'xian' ? [0, 2, 4, 7, 9, 12, 14] : w === 'cyber' ? [0, 3, 7, 10, 12, 14, 15] : [0, 3, 5, 7, 10, 12, 15]; lead = w === 'cyber' ? 'sawtooth' : 'triangle'; },
     toggle(k, v) { if (k === 'sfx') { on = v; sfx && (sfx.gain.value = v ? .5 : 0); } else { musOn = v; mus && (mus.gain.value = v ? .22 : 0); } }
   };
 })();

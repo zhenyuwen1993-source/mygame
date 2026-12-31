@@ -25,7 +25,7 @@ function dress(hero, def) {
   const b = HERO[hero].col; if (!def.q) return b; const id = hero + def.id; let r = _dress.get(id); if (r) return r; const p = def.pal, q = def.q, m = [0, .12, .24, .36, .46][q];
   r = { hair: b.hair, main: mix(b.main, p.B, m), dark: mix(b.dark, p.C, m), trim: q > 1 ? mix(b.trim, p.J, .3 + q * .1) : b.trim, cape: mix(b.cape, p.C, .15 + q * .17) }; if (_dress.size > 200) _dress.clear(); _dress.set(id, r); return r;
 }
-const gearOf = p => ({ off: p.eq[p.cur] && p.eq[1 - p.cur] ? W[p.eq[1 - p.cur].id] : null, scr: p.scr, rel: p.rel });
+const gearOf = (p, x) => ({ arm: Object.fromEntries(SLOTS.map(s => [s, x && AR[x.id].s === s ? x : (p.arm || {})[s]]).filter(a => a[1]).map(([s, i]) => [s, AR[i.id]])), off: p.eq[p.cur] && p.eq[1 - p.cur] ? W[p.eq[1 - p.cur].id] : null, scr: p.scr, rel: p.rel });
 const ON_BELT = ['vial', 'magnet', 'skull', 'giant', 'tome', 'scale', 'keg', 'drum', 'blade'], ON_AIR = ['ember', 'rime', 'prism', 'lamp', 'dice', 'glass'], BELT_A = [1.45, -1.45, 1.9, -1.9, 2.35, -2.35];
 function drawGear(o, M, b, h, fl, capeRx) {
   const g = o.gear, l = g.rel, t = o.t, mag = o.hero === 'mag', war = o.hero === 'war', up = mag ? .13 : 0, d = g.off;
@@ -45,7 +45,7 @@ function drawGear(o, M, b, h, fl, capeRx) {
 
 /* ============================================================ 主角 ============================================================ */
 function drawHero(o) { // {x,y,z,yaw,hero,ph,mv,atk,wdef,dash,s,dead,t, gear 穿戴外观, look [左右,俯仰], face 表情, pose 姿势覆盖}
-  const c = o.gear ? dress(o.hero, o.wdef) : HERO[o.hero].col, t = o.t, k = o.mv, ph = o.ph, br = Math.sin(t * 2.3), wt = o.wdef.t, a = o.atk, war = o.hero === 'war', ran = o.hero === 'ran', mag = o.hero === 'mag';
+  const A = o.gear && o.gear.arm || {}, c = { ...(o.gear ? dress(o.hero, o.wdef) : HERO[o.hero].col) }; if (A.body) { const p = A.body.pal; c.main = p.B; c.dark = p.C; c.trim = p.G; } if (A.cloak) c.cape = A.cloak.pal.B; const t = o.t, k = o.mv, ph = o.ph, br = Math.sin(t * 2.3), wt = o.wdef.t, a = o.atk, war = o.hero === 'war', ran = o.hero === 'ran', mag = o.hero === 'mag';
   const bob = Math.abs(Math.sin(ph)) * .06 * k + br * .01 * (1 - k), sw = Math.sin(ph) * .8 * k;
   /* 姿势：蓄力 → 挥出 → 收招 */
   let tw = Math.sin(ph) * .12 * k, ra = -.3 + sw * .6, el = -.45 - .25 * k, want = 1.05, la = -.15 - sw * .6, le = -.5 - .3 * k, lean = .1 * k, dip = 0;
@@ -64,7 +64,7 @@ function drawHero(o) { // {x,y,z,yaw,hero,ph,mv,atk,wdef,dash,s,dead,t, gear 穿
     const s = sw * q, kn = Math.max(0, -Math.sin(ph) * q) * 1.1 * k + dip * 3, th = limb(M, q * .11, hipY, 0, s - dip * 1.5, 0, .22, .1, .085, war ? 0x4a3c3a : c.dark, war ? LEA : CLO), sh = nd(th, 0, 0, 0, kn);
     if (war) { O3(th, 0, 0, .03, .17, .15, .17, c.main, 0, MET); C3(sh, 0, -.13, 0, .19, .2, .2, c.main, 0, MET, -.12); B3(sh, 0, -.05, .1, .05, .16, .03, c.trim, 0, MET); }
     else { C3(sh, 0, -.13, 0, .17, .22, .18, ran ? 0x6a4428 : 0x3a2c5a, 0, LEA, -.16); C3(sh, 0, -.045, 0, .22, .055, .22, ran ? 0x8a6238 : c.trim, 0, LEA); }
-    O3(sh, 0, -.235, .05, .17, .13, .28, war ? shade(c.main, .8) : ran ? 0x5a3822 : 0x3a2c5a, 0, war ? MET : LEA); B3(sh, 0, -.275, .04, .17, .045, .26, 0x2a1c1c);
+    if (A.feet) { const p = A.feet.pal, w = A.feet.w; C3(sh, 0, -.12, 0, .195, .24, .205, p.B, 0, w === 'xian' ? CLO : w === 'cyber' || A.feet.q ? MET : LEA, -.16); C3(sh, 0, -.02, 0, .23, .05, .23, p.G, .05, MET); O3(sh, 0, -.235, .06, .19, .15, .31, p.B, 0, w === 'xian' ? CLO : LEA); B3(sh, 0, -.275, .05, .19, .045, .29, w === 'cyber' ? p.J : w === 'xian' ? 0xf4f0e8 : p.C, w === 'cyber' ? 1.3 : 0); if (w === 'xian') O3(sh, 0, -.2, .2, .1, .11, .07, p.G, .1); if (w === 'cyber') B3(sh, 0, -.12, .105, .03, .16, .02, p.J, 1.2); if (w === 'ember' && A.feet.q > 1) O3(sh, 0, -.05, .1, .09, .1, .05, p.J, .8); } else O3(sh, 0, -.235, .05, .17, .13, .28, war ? shade(c.main, .8) : ran ? 0x5a3822 : 0x3a2c5a, 0, war ? MET : LEA); if (!A.feet) B3(sh, 0, -.275, .04, .17, .045, .26, 0x2a1c1c);
     if (o.gear && o.gear.rel.boots) for (let i = 0; i < 3; i++) B3(nd(sh, q * .1, -.17 + i * .045, -.05 - i * .012, .35 + i * .22), 0, 0, -.04, .025, .038, .13 + i * .025, i ? 0xffffff : 0xd8e8f4, .25);
   }
   const b = nd(M, 0, hipY + bob, 0, lean, tw, 0);
@@ -82,38 +82,40 @@ function drawHero(o) { // {x,y,z,yaw,hero,ph,mv,atk,wdef,dash,s,dead,t, gear 穿
     const qv = nd(b, .1, .3, -.2, .15, 0, -.45); C3(qv, 0, -.04, 0, .15, .42, .15, 0x6a4024, 0, LEA, -.15); C3(qv, 0, .15, 0, .185, .05, .185, c.trim, 0, MET); for (let i = 0; i < 4; i++) { const x = (i % 2 - .5) * .07, z = (i > 1 ? .5 : -.5) * .07; C3(qv, x, .22, z, .02, .16, .02, 0xd8b888); B3(qv, x, .29, z, .06, .09, .015, i % 2 ? 0xe04a4a : 0xf0ece0); }
   } else { B3(b, 0, .24, .15, .1, .28, .04, c.trim, .1, MET); O3(b, 0, .34, .165, .085, .085, .05, 0x8affea, 1); const bk2 = nd(b, .22, -.02, .06, 0, .5, .1); B3(bk2, 0, 0, 0, .08, .2, .16, 0x8a3a3a, 0, LEA); B3(bk2, -.01, 0, .01, .05, .18, .16, 0xf0e4c8); B3(bk2, .045, 0, 0, .01, .06, .06, c.trim, .2, MET); C3(b, 0, .42, 0, .34, .1, .3, c.main, 0, CLO, -.35); }
   /* 披风 / 头 */
-  drape(b, 0, .4, -.15, war ? .44 : .4, mag ? .62 : .66, c.cape, c.trim, 4, .1 + k * .5 + (o.dash ? .5 : 0), .07 + .12 * k, t * (4 + 5 * k) + ph * .5);
+  if (!A.cloak || A.cloak.w === 'ember') drape(b, 0, .4, -.15, war ? .44 : .4, mag ? .62 : .66, c.cape, c.trim, 4, .1 + k * .5 + (o.dash ? .5 : 0), .07 + .12 * k, t * (4 + 5 * k) + ph * .5);
   const lk = o.look || [0, 0], h = nd(b, 0, .46, .01, -.16 - lean * .6 + br * .015 + lk[1], -tw * .6 + lk[0], o.tilt || 0); C3(h, 0, -.01, 0, .14, .12, .14, shade(SKIN, .85), 0, SKN);
   O3(h, 0, .2, 0, .37, .39, .36, SKIN, 0, SKN); O3(h, 0, .11, .03, .29, .2, .28, SKIN, 0, SKN); const bl = Math.sin(t * 1.1) > .985; if (o.face === 'happy') for (const q of [-1, 1]) for (const e of [-1, 1]) B3(nd(h, q * .085 + e * .018, .192, .176, 0, 0, -e * .7), 0, 0, 0, .05, .018, .03, 0x3a1c20); else if (o.face === 'dizzy') for (const q of [-1, 1]) for (const e of [-1, 1]) B3(nd(h, q * .085, .19, .176, 0, 0, e * .785), 0, 0, 0, .08, .018, .03, 0x3a1c20); else if (bl) for (const q of [-1, 1]) B3(h, q * .085, .185, .172, .075, .018, .03, shade(SKIN, .5)); else eyes(h, .19, .165, .085, .058, war ? 0x3a6ab0 : ran ? 0x3a9a4a : 0x9a4ae0);
   O3(h, 0, .135, .185, .05, .05, .05, shade(SKIN, .93), 0, SKN); for (const q of [-1, 1]) { B3(nd(h, q * .088, .255, .17, 0, 0, q * (war ? .22 : -.08)), 0, 0, 0, .085, .024, .03, shade(c.hair, .75)); B3(h, q * .13, .125, .148, .05, .028, .02, 0xf08a78); }
   if (war) {
     /* 胡子、角盔 */
     O3(h, 0, .055, .1, .26, .17, .2, c.hair, 0, FUR); C3(h, 0, -.03, .14, .05, .16, .07, c.hair, 0, FUR, -1.6); for (const q of [-1, 1]) { const f = nd(h, q * .085, .0, .13, .1, 0, q * .15); C3(f, 0, -.05, 0, .05, .16, .05, shade(c.hair, 1.15), 0, FUR, -.6); C3(f, 0, -.11, 0, .06, .03, .06, c.trim, 0, MET); B3(h, q * .055, .1, .185, .09, .035, .035, shade(c.hair, 1.2), 0, FUR); }
-    O3(h, 0, .27, -.02, .42, .34, .42, c.main, 0, MET); C3(h, 0, .27, -.01, .43, .055, .43, c.trim, 0, MET); B3(h, 0, .23, .2, .045, .16, .035, c.trim, 0, MET); B3(h, 0, .38, -.02, .05, .12, .4, c.trim, 0, MET); for (const q of [-1, 1]) { B3(h, q * .185, .14, .05, .045, .2, .2, c.main, 0, MET); C3(nd(h, q * .2, .3, 0, 0, 0, 1.57), 0, 0, 0, .12, .07, .12, c.trim, 0, MET); horn(h, q * .23, .3, 0, 0, -q * 1.35, .36, .058, 0xf0e2c0, 4, q * .42); }
+    if (!A.head) { O3(h, 0, .27, -.02, .42, .34, .42, c.main, 0, MET); C3(h, 0, .27, -.01, .43, .055, .43, c.trim, 0, MET); B3(h, 0, .23, .2, .045, .16, .035, c.trim, 0, MET); B3(h, 0, .38, -.02, .05, .12, .4, c.trim, 0, MET); for (const q of [-1, 1]) { B3(h, q * .185, .14, .05, .045, .2, .2, c.main, 0, MET); C3(nd(h, q * .2, .3, 0, 0, 0, 1.57), 0, 0, 0, .12, .07, .12, c.trim, 0, MET); horn(h, q * .23, .3, 0, 0, -q * 1.35, .36, .058, 0xf0e2c0, 4, q * .42); } }
     B3(h, 0, .16, -.19, .3, .2, .06, 0x5a3a2a, 0, LEA);
   } else if (ran) {
     /* 侧编发、兜帽、尖耳 */
     for (let i = -2; i <= 2; i++) C3(nd(h, i * .062, .33, .13, .55, 0, i * .22), 0, -.03, .03, .085, .15, .06, i % 2 ? c.hair : shade(c.hair, 1.12), 0, FUR, -.5); for (const q of [-1, 1]) { C3(nd(h, q * .19, .19, .02, 0, 0, -q * 1.15), 0, .06, 0, .075, .15, .045, SKIN, 0, SKN, .8); C3(h, q * .165, .16, .09, .06, .26, .07, c.hair, 0, FUR, -.3); } let bd = nd(h, .17, .06, .1, .1, 0, .12 + Math.sin(ph) * .08); for (let i = 0; i < 4; i++) { O3(bd, 0, -i * .062, 0, .082 - i * .008, .08, .08 - i * .008, i % 2 ? shade(c.hair, .88) : c.hair, 0, FUR); } O3(bd, 0, -.25, 0, .05, .04, .05, 0xe04a4a, 0, CLO);
-    O3(h, 0, .24, -.05, .45, .42, .42, c.cape, 0, CLO); B3(h, 0, .3, .13, .3, .14, .12, c.hair, 0, FUR); for (const q of [-1, 1]) B3(nd(h, q * .195, .2, .1, 0, 0, q * .12), 0, 0, 0, .05, .34, .1, shade(c.cape, 1.15), 0, CLO); B3(h, 0, .425, .08, .3, .05, .12, shade(c.cape, 1.15), 0, CLO); horn(h, 0, .4, -.18, -1, 0, .26, .11, c.cape, 3, 0, -.4); C3(b, 0, .42, 0, .4, .1, .34, c.cape, 0, CLO, -.25); O3(b, 0, .41, .165, .07, .07, .04, c.trim, .3, MET);
+    if (!A.head) { O3(h, 0, .24, -.05, .45, .42, .42, c.cape, 0, CLO); B3(h, 0, .3, .13, .3, .14, .12, c.hair, 0, FUR); for (const q of [-1, 1]) B3(nd(h, q * .195, .2, .1, 0, 0, q * .12), 0, 0, 0, .05, .34, .1, shade(c.cape, 1.15), 0, CLO); B3(h, 0, .425, .08, .3, .05, .12, shade(c.cape, 1.15), 0, CLO); horn(h, 0, .4, -.18, -1, 0, .26, .11, c.cape, 3, 0, -.4); } C3(b, 0, .42, 0, .4, .1, .34, c.cape, 0, CLO, -.25); O3(b, 0, .41, .165, .07, .07, .04, c.trim, .3, MET);
   } else {
     /* 长发、歪尖帽、浮空余烬 */
     for (const q of [-1, 1]) { C3(h, q * .17, .1, .06, .09, .34, .1, c.hair, 0, FUR, -.25); C3(nd(h, q * .1, .1, -.13, .12, 0, 0), 0, -.05, 0, .2, .44, .14, c.hair, 0, FUR, -.1); } C3(nd(h, -.07, .3, .15, .3, 0, .35), 0, 0, 0, .1, .15, .05, c.hair, 0, FUR, -.4); C3(nd(h, .08, .3, .15, .3, 0, -.4), 0, 0, 0, .1, .13, .05, shade(c.hair, 1.2), 0, FUR, -.4);
-    const ht = nd(h, 0, .34, -.01, -.1, 0, .05); C3(ht, 0, 0, 0, .74, .035, .72, c.main, 0, CLO, .04); C3(ht, 0, -.012, 0, .76, .02, .74, c.trim, 0, MET); C3(ht, 0, .12, 0, .42, .23, .42, c.main, 0, CLO, .26); C3(ht, 0, .05, 0, .445, .07, .445, c.trim, .1, MET); B3(ht, 0, .05, .222, .11, .1, .03, 0xffe080, .3, MET); B3(ht, 0, .05, .24, .05, .05, .02, c.dark);
-    let q = nd(ht, 0, .22, 0, -.35 - k * .25, 0, .22); C3(q, 0, .08, 0, .3, .18, .3, c.main, 0, CLO, .3); q = nd(q, 0, .16, 0, -.45 - k * .15, 0, .35); C3(q, 0, .07, 0, .2, .17, .2, shade(c.main, 1.1), 0, CLO, .5); q = nd(q, 0, .15, 0, -.4 + br * .06, 0, .4); C3(q, 0, .04, 0, .1, .1, .1, c.main, 0, CLO, .5); O3(q, 0, .1, 0, .09, .09, .09, 0xffc84a, .9); for (const [x, y, z] of [[-.13, .15, .15], [.12, .19, .13]]) B3(nd(ht, x, y, z, .3, 0, .785), 0, 0, 0, .035, .035, .02, 0xffe080, .6);
+    if (!A.head) { const ht = nd(h, 0, .34, -.01, -.1, 0, .05); C3(ht, 0, 0, 0, .74, .035, .72, c.main, 0, CLO, .04); C3(ht, 0, -.012, 0, .76, .02, .74, c.trim, 0, MET); C3(ht, 0, .12, 0, .42, .23, .42, c.main, 0, CLO, .26); C3(ht, 0, .05, 0, .445, .07, .445, c.trim, .1, MET); B3(ht, 0, .05, .222, .11, .1, .03, 0xffe080, .3, MET); B3(ht, 0, .05, .24, .05, .05, .02, c.dark);
+    let q = nd(ht, 0, .22, 0, -.35 - k * .25, 0, .22); C3(q, 0, .08, 0, .3, .18, .3, c.main, 0, CLO, .3); q = nd(q, 0, .16, 0, -.45 - k * .15, 0, .35); C3(q, 0, .07, 0, .2, .17, .2, shade(c.main, 1.1), 0, CLO, .5); q = nd(q, 0, .15, 0, -.4 + br * .06, 0, .4); C3(q, 0, .04, 0, .1, .1, .1, c.main, 0, CLO, .5); O3(q, 0, .1, 0, .09, .09, .09, 0xffc84a, .9); for (const [x, y, z] of [[-.13, .15, .15], [.12, .19, .13]]) B3(nd(ht, x, y, z, .3, 0, .785), 0, 0, 0, .035, .035, .02, 0xffe080, .6); }
     for (let i = 0; i < 3; i++) { const g = t * 1.4 + i * 2.09, x = Math.cos(g) * .52, z = Math.sin(g) * .52; O3(M, x, 1 + Math.sin(t * 2 + i) * .1, z, .07, .07, .07, 0xffa040, 1.2); }
   }
+  if (A.head) drawHelm(h, A.head, c.hair, o.hero, t);
   /* 手臂 */
+  const armN = { s: {}, f: {} };
   const arm = (q, rx, ex, rz) => {
     const sl = mag ? c.main : war ? SKIN : shade(c.main, .82), s = nd(b, q * .235, .36, 0, rx, 0, rz); O3(s, 0, 0, 0, .15, .15, .15, sl, 0, war ? SKN : CLO); C3(s, 0, -.1, 0, .125, .2, .135, sl, 0, war ? SKN : CLO, -.1); const f = nd(s, 0, -.2, 0, ex);
     if (mag) { C3(f, 0, -.09, 0, .22, .2, .22, c.main, 0, CLO, .45); C3(f, 0, -.18, 0, .235, .035, .235, c.trim, 0, MET); C3(f, 0, -.2, 0, .08, .08, .08, SKIN, 0, SKN); } else { C3(f, 0, -.08, 0, .12, .18, .125, war ? c.main : 0x6a4428, 0, war ? MET : LEA, -.22); C3(f, 0, -.02, 0, .165, .035, .17, c.trim, 0, MET); C3(f, 0, -.155, 0, .135, .03, .14, war ? c.trim : 0x4a2c1c, 0, war ? MET : LEA); }
     O3(f, 0, -.225, .005, .115, .12, .125, mag ? SKIN : 0x5a3a26, 0, mag ? SKN : LEA); B3(f, -q * .045, -.21, .05, .045, .07, .045, mag ? SKIN : 0x5a3a26, 0, SKN);
     if (war) { const p = nd(s, q * .03, .05, 0, 0, 0, q * .25); O3(p, 0, .01, 0, .27, .2, .29, c.main, 0, MET); C3(p, 0, -.04, 0, .285, .035, .3, c.trim, 0, MET); if (q < 0) for (let i = -1; i <= 1; i++) C3(nd(p, 0, .09, i * .075, i * .4), 0, .035, 0, .05, .1, .05, 0xf0e2c0, 0, SKN, .85); else O3(p, 0, .08, 0, .08, .06, .08, c.trim, 0, MET); }
     else if (ran) { for (let i = 0; i < 2; i++) { const p = nd(s, q * .02, .05 - i * .05, 0, 0, 0, q * (.3 + i * .15)); O3(p, 0, 0, 0, .21 - i * .02, .1, .22 - i * .02, i ? shade(c.main, .85) : c.main, 0, LEA); } } else { C3(nd(s, 0, .03, 0, 0, 0, q * .3), 0, 0, 0, .24, .12, .25, c.main, 0, CLO, .35); C3(nd(s, 0, .03, 0, 0, 0, q * .3), 0, -.055, 0, .25, .025, .26, c.trim, 0, MET); }
-    return f;
+    armN.s[q] = s; armN.f[q] = f; return f;
   };
   const fr = arm(-1, ra, el, -.12); drawHeld(fr, o.wdef, ra + el, want, .08, -.235); const fl = arm(1, la, le, .14 + (o.pose && o.pose.lz || 0) * (o.pose ? o.pose.k : 0));
   if (o.gear) {
-    drawGear(o, M, b, h, fl, .1 + k * .5 + (o.dash ? .5 : 0));
+    drawArmor(o, b, h, armN, A, c); drawGear(o, M, b, h, fl, .1 + k * .5 + (o.dash ? .5 : 0));
     if (o.wdef.q > 2) { const s = o.s || 1.12, gc = o.wdef.el ? EC[o.wdef.el] : o.wdef.pal.J, n = o.wdef.q > 3 ? 7 : 4; for (let i = 0; i < n; i++) { const u = (t * .45 + i / n) % 1, a = i * 2.4 + t * .5; R.glow(o.x + Math.cos(a) * .42 * s, (o.y || 0) + u * 1.5 * s, o.z + Math.sin(a) * .42 * s, .16 * s, gc, .75 * (1 - u)); } }
   }
 }

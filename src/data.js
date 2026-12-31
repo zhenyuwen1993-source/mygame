@@ -167,7 +167,7 @@ const CATALOG = [...Object.values(W), ...Object.values(SC), ...Object.values(RL)
 /* ---------- 图标 / 模型 ---------- */
 function artOf(def) {
   if (def.k === 'w') return { g: def.grid || ART[def.art], p: def.pal, em: def.q >= 3 || def.el ? 'J' : '' };
-  if (def.k === 'r') return { g: def.a, p: PAL, em: '' };
+  if (def.k === 'r') return { g: def.a, p: PAL, em: '' }; if (def.k === 'a') return { g: def.grid, p: def.pal, em: 'J' };
   const [a, b] = SCOL[def.el], gl = GLYPH[def.key]; const g = ART.scroll.map((r, y) => y >= 4 && y <= 8 ? r.slice(0, 3) + gl[y - 4].replace(/\./g, 'A') + r.slice(8) : r);
   return { g, p: { A: 0xf4e6c4, B: b, C: 0xc9ae7e, H: 0x6a4428, J: b, S: a }, em: 'J' };
 }
