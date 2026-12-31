@@ -252,10 +252,11 @@ void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(uA,p,0).rgb;float d
       const s = -(cam.y + UP[1] * b) / F[1]; return [cam.x + RT[0] * a + UP[0] * b + F[0] * s, cam.z + RT[2] * a + UP[2] * b + F[2] * s];
     },
     stats() { return { nS, nD: G3.map(g => g.n), nF, nL, W, H, scale, PPU }; },
-    render(fx, fz) {
+    /* out = {w,h}：只画动态模型，返回画面正中 w×h 的像素，不动屏幕上的画面 */
+    render(fx, fz, out) {
       for (const g3 of G3) if (g3.n) { gl.bindBuffer(gl.ARRAY_BUFFER, g3.buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, g3.a, 0, g3.n * STRIDE); }
       gl.bindBuffer(gl.ARRAY_BUFFER, bufF); gl.bufferSubData(gl.ARRAY_BUFFER, 0, fxb, 0, nF * STRIDE);
-      const scene = () => { if (nS) { gl.bindVertexArray(vaoS); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, nS); } for (const g3 of G3) if (g3.n) { gl.bindVertexArray(g3.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, g3.cnt, g3.n); } };
+      const scene = () => { if (nS && !out) { gl.bindVertexArray(vaoS); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, nS); } for (const g3 of G3) if (g3.n) { gl.bindVertexArray(g3.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, g3.cnt, g3.n); } };
       /* 阴影 */
       const k = SHN / (2 * SHR); const f = SL.map(v => -v); let r = [-f[2], 0, f[0]]; const rl = hyp(...r); r = r.map(v => v / rl);
       const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
@@ -284,6 +285,10 @@ void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(uA,p,0).rgb;float d
       pass(pBright, fB1, bw, bh, [['uA', tCol]]);
       for (let i = 1; i < 3; i++) { pass(pBlur, fB2, bw, bh, [['uA', tB1]], q => gl.uniform2f(q.uD, i * PPU / 20 / bw, 0)); pass(pBlur, fB1, bw, bh, [['uA', tB2]], q => gl.uniform2f(q.uD, 0, i * PPU / 20 / bh)); }
       pass(pPost, fPost, W, H, [['uA', tCol], ['uN', tNor], ['uDp', tDep], ['uB', tB1]], q => { gl.uniform2f(q.uR, W, H); gl.uniform4f(q.uV, ...vigCol, vig); gl.uniform3fv(q.uGL, env.gradeLo); gl.uniform3fv(q.uGH, env.gradeHi); gl.uniform1f(q.uS, sat); });
+      if (out) {
+        const w = Math.min(out.w, W), h = Math.min(out.h, H), a = new Uint8Array(w * h * 4), img = new ImageData(w, h), l = w * 4; gl.activeTexture(gl.TEXTURE0); gl.bindFramebuffer(gl.FRAMEBUFFER, fPost); gl.readPixels((W - w) >> 1, (H - h) >> 1, w, h, gl.RGBA, gl.UNSIGNED_BYTE, a);
+        for (let y = 0; y < h; y++) img.data.set(a.subarray((h - 1 - y) * l, (h - y) * l), y * l); return img;
+      }
       pass(pBlit, null, cv.width, cv.height, [['uA', tPost]], q => gl.uniform4f(q.uK, 1 + cam.sx, 1 + cam.sy, scale, 0));
       gl.activeTexture(gl.TEXTURE0);
     }

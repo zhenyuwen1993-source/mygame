@@ -99,3 +99,12 @@ kbd{font-family:inherit}
 #title,#modal{touch-action:pan-y}
 #smt{width:calc(100% - 6px);margin:11px 3px 0;padding:11px 13px;font:inherit;font-size:16px;color:inherit;border:0;outline:0;user-select:text;-webkit-user-select:text;background:#1d1724}#smt:focus{--e:var(--glow)}
 .hero img{width:76px;height:76px;margin:0 auto 7px;background:#1d1724}.hero:not(.on) img{filter:brightness(.72)}@media(max-height:520px){.hero img{width:44px;height:44px}}
+/* ---- 背包：小人与穿戴 ---- */
+.bagp{width:min(1040px,100%);min-height:min(720px,calc(100dvh - 40px))}@media(min-width:961px){.carry .grid{grid-template-columns:repeat(8,50px)}}.bagv{display:grid;grid-template-columns:392px minmax(0,1fr);gap:28px}.bagv .sec:first-child{margin-top:0}.bagv .sec em{font-style:normal;font-weight:400;margin-left:12px}
+.worn{display:grid;grid-template-columns:56px 1fr 56px;gap:14px;padding:3px}.dcol{display:flex;flex-direction:column;gap:13px;align-items:center}.sl{text-align:center}.sl>span{display:block;color:var(--mute);font-size:12px;line-height:1;margin-top:8px}.sl.over .cell,.stage.over{--e:var(--glow)!important;background:#5a3a26}
+.stage{position:relative;height:318px;background:#1d1724;overflow:hidden}.stage.px{overflow:visible}#doll{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);cursor:grab;touch-action:none}#doll:active{cursor:grabbing}
+#say{position:absolute;left:50%;top:9px;transform:translateX(-50%);width:max-content;max-width:94%;background:var(--bone);color:var(--ink);font-weight:700;font-size:13px;line-height:1.4;padding:4px 10px;pointer-events:none;z-index:1}#say::after{content:"";position:absolute;left:50%;top:100%;width:9px;height:6px;margin-left:-4px;background:var(--bone)}
+#try{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);width:max-content;max-width:96%;padding:2px 9px;background:#120d18e0;font-weight:700;font-size:13px;pointer-events:none}
+.rels{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;min-height:28px}.cmp.c2{display:grid;grid-template-columns:1fr 1fr;gap:13px}.cmp .det{min-height:200px}.det .tag{font-size:12px;font-weight:700;color:var(--mute);margin-bottom:5px}.det .tag.nw{color:var(--glow)}.det.old{background:#241d2c;opacity:.88}
+.ghost{position:fixed;width:52px;height:52px;transform:translate(-50%,-50%);pointer-events:none;z-index:50}
+@media(max-width:960px){.bagv{grid-template-columns:minmax(0,1fr);gap:16px}.worn{max-width:460px;margin:auto}}@media(max-width:520px){.cmp.c2{grid-template-columns:1fr}.cmp.c2 .old{order:1}.stage{height:300px}.worn{gap:9px}}
