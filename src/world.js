@@ -2,14 +2,14 @@
 /* ============================================================ 地牢生成 ============================================================ */
 let GN = 72; // 地图边长，开放世界更大
 const T_VOID = 0, T_FLOOR = 1, T_WALL = 2, T_PIT = 3, T_PILLAR = 4;
-function genDungeon(floor, r, city) {
-  GN = 72; const bi = Math.floor((floor - 1) / 5) % 4, B = city || BIOME[bi], boss = floor % 5 === 0;
+function genDungeon(floor, r, B0, boss = false) {
+  GN = 72; const bi = Math.floor((floor - 1) / 5) % 4, B = B0 || BIOME[bi], city = B.deco === 'cyber';
   const g = new Uint8Array(GN * GN), at = (x, z) => x < 0 || z < 0 || x >= GN || z >= GN ? 0 : g[z * GN + x], set = (x, z, v) => { if (x > 1 && z > 1 && x < GN - 2 && z < GN - 2) g[z * GN + x] = v; };
   const ri = (a, b) => a + Math.floor(r() * (b - a + 1)), rooms = [], links = [];
   const mk = (x, z, w, h) => ({ x, z, w, h, cx: x + (w >> 1), cz: z + (h >> 1), kind: 'mob', awake: false });
   if (boss) { rooms.push(mk(33, 48, 7, 7), mk(25, 20, 23, 23)); links.push([0, 1]); }
   else {
-    rooms.push(mk(32, 32, 8, 8)); const n = Math.min(6 + Math.floor(floor / 4), 9);
+    rooms.push(mk(32, 32, 8, 8)); const n = B0 ? Math.min(5 + Math.floor(floor / 6), 7) : Math.min(6 + Math.floor(floor / 4), 9);
     for (let tries = 0; rooms.length < n && tries < 600; tries++) {
       const bI = ri(0, rooms.length - 1), b = rooms[bI], w = ri(9, 14), h = ri(9, 14), d = ri(0, 3), gap = ri(3, 5), j = ri(-4, 4); let x, z;
       if (d === 0) { x = b.x + b.w + gap; z = b.cz - (h >> 1) + j; } else if (d === 1) { x = b.x - gap - w; z = b.cz - (h >> 1) + j; } else if (d === 2) { z = b.z + b.h + gap; x = b.cx - (w >> 1) + j; } else { z = b.z - gap - h; x = b.cx - (w >> 1) + j; }
@@ -113,7 +113,7 @@ function drawPet(p, t) {
 }
 function drawChest(o, t) { const q = o.q || 0, cu = o.k === 'cursed', c = cu ? 0x4a2a5a : [0x8a5a30, 0x4a6a9a, 0xb87a20][q], tr = cu ? 0xff40a0 : [0x9a9aa8, 0xd8e4f4, 0xffe060][q], op = o.open || 0, M = R.node(R.ID, o.x, 0, o.z, 0, .785); R.box(M, 0, .25, 0, .9, .5, .6, c, 0, 3); for (const s of [-1, 1]) R.box(M, s * .36, .26, 0, .1, .54, .64, tr, 0, 4); const l = R.node(M, 0, .5, -.3, -op * 1.9); R.box(l, 0, .13, .3, .94, .26, .64, shade(c, 1.15), 0, 3); for (const s of [-1, 1]) R.box(l, s * .36, .14, .3, .1, .29, .67, tr, 0, 4); R.box(l, 0, .02, .63, .16, .2, .06, tr, cu ? 1 : .4, 4); if (op > .5) R.box(M, 0, .49, 0, .76, .04, .46, 0xffe080, 1.5); else { R.glow(o.x, .5, o.z, 2 + Math.sin(t * 3) * .2, tr, q || cu ? .35 : .16); } }
 function drawObj(o, t) {
-  if (o.k === 'cursed' && G.map.B.deco === 'cyber') return drawTerm(o, t); if (o.k === 'herb') return drawHerb(o, t); if (o.k === 'altar') return drawAltar(o, t); if (o.k === 'chest' || o.k === 'cursed') return drawChest(o, t); const x = o.x, z = o.z, M = R.node(R.ID, x, 0, z);
+  if (o.k === 'cursed' && G.map.B.deco === 'cyber') return drawTerm(o, t); if (o.k === 'herb') return drawHerb(o, t); if (o.k === 'altar') return drawAltar(o, t); if (o.k === 'gate') return drawGate(o, t); if (o.k === 'back') { R.flat(6, o.x, .05, o.z, 2, 2, t, 0x7ac8ff, .8, 1, 1, .7); R.beam(o.x, o.z, 3.4, 1, 0x7ac8ff, .35, 0); return R.light(o.x, 1, o.z, 4, 0x7ac8ff, 1.2); } if (o.k === 'chest' || o.k === 'cursed') return drawChest(o, t); const x = o.x, z = o.z, M = R.node(R.ID, x, 0, z);
   if (o.k === 'shop') { R.box(M, 0, .4, .5, 2, .16, .7, 0x8a5a30, 0, 3); for (const s of [-1, 1]) { R.box(M, s * .85, .2, .5, .14, .4, .5, 0x5a3a24, 0, 3); R.box(M, s * 1.05, .95, -.3, .1, 1.9, .1, 0x5a3a24, 0, 3); } for (let i = 0; i < 6; i++) R.box(R.node(M, -1.05 + i * .42, 1.95, -.05, .35), 0, 0, 0, .42, .07, 1.1, i % 2 ? 0xf0e0c0 : 0xd04a3a); const b = R.node(M, 0, 0, -.15, 0, Math.sin(t) * .2); R.box(b, 0, .55, 0, .5, .7, .36, 0x3a6a5a); R.box(b, 0, 1.08, 0, .4, .36, .36, 0x9ad070); R.box(b, 0, 1.2, 0, .6, .07, .56, 0x6a4a2a); R.box(b, 0, 1.3, 0, .34, .18, .34, 0x6a4a2a); for (const s of [-1, 1]) R.box(b, s * .1, 1.08, .185, .06, .09, .03, 0x1c1626); drawArt(R.node(M, -.6, .52, .5, 0, t), W.sw3, .045, 6, 0); drawArt(R.node(M, 0, .52, .5, 0, t + 1), SC.nova, .045, 6, 0); drawArt(R.node(M, .6, .52, .5, 0, t + 2), RL.ruby, .05, 4, 0); R.light(x, 1.5, z + 1, 5, 0xffd080, 1.6); }
   else if (o.k === 'forge') { R.box(M, .1, .2, .3, .6, .4, .5, 0x5a3a24, 0, 3); R.box(M, .1, .5, .3, .9, .22, .46, 0x6a7288, 0, 4); R.box(M, .68, .54, .3, .36, .12, .24, 0x7a8298, 0, 4); R.box(M, -1.1, .45, -.3, 1, .9, .9, 0x4a4048, 0, 2); R.box(M, -1.1, .35, .17, .56, .4, .06, 0xff7a1e, 1.4, 5); R.box(M, -1.1, 1.3, -.4, .5, 1, .5, 0x3a3238, 0, 2); R.light(x - 1, .7, z + .7, 5.5, 0xff7a2a, 2 + Math.sin(t * 9) * .2); if (Math.random() < .2) spark(x - 1.1, 1.9, z - .4, 0xff9a3a, 1, .5, 1.5); }
   else if (o.k === 'shrine') { R.box(M, 0, .1, 0, 1.4, .2, 1.4, 0x6a7a9a, 0, 0); R.box(M, 0, .4, 0, .7, .5, .7, 0x5a6a8a, 0, 2); R.box(M, 0, .7, 0, .9, .12, .9, 0xe0c060, 0, 4); const c = o.used ? 0x4a5468 : 0x6affea; const q = R.node(M, 0, 1.25 + Math.sin(t * 2) * .08, 0, .6, t, .6); R.box(q, 0, 0, 0, .36, .36, .36, c, o.used ? 0 : 1, 6); if (!o.used) { R.glow(x, 1.25, z, 2, c, .5); R.light(x, 1.4, z, 5, c, 1.8); } }

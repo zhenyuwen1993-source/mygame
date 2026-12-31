@@ -122,3 +122,25 @@ kbd{font-family:inherit}
 @media(max-width:640px){.slots{gap:8px}.slots .gap{width:2px}.slots .cell{width:clamp(32px,9.4vw,50px);height:clamp(32px,9.4vw,50px);padding:3px}.slots .cell img{width:100%;height:100%}.slots .cn{font-size:14px;line-height:38px}.wd,.shop .card{width:100%}}
 .heroes{gap:9px}.hero{min-width:0;padding:9px 3px}.hero small{font-size:11px;white-space:nowrap}.hero img{width:min(76px,92%);height:auto;aspect-ratio:1}
 .btn.tp{--e:#8ae8ff;color:#8ae8ff;display:inline-flex;align-items:center;gap:5px}.btn.tp img{width:18px;height:18px}
+/* ---- 手机与平板各自的操作界面 ---- */
+#rest{position:absolute;left:calc(env(safe-area-inset-left) + 86px);bottom:calc(env(safe-area-inset-bottom) + 84px);width:120px;height:120px;transform:translate(-50%,50%);border-radius:50%;background:#ffffff0a;border:3px solid #ffe0a026;pointer-events:none}#rest i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#ffd27a38}
+#tbs{position:absolute;right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);width:0;height:0;transform-origin:100% 100%}
+.is-touch #bCod,.is-touch #bFly{display:none}
+.is-phone .tl{left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top))}.is-phone .tr{right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top))}.is-phone .tl b{font-size:15px}.is-phone .ib{width:44px;height:44px}.is-phone #mini{width:88px;height:88px}
+.is-phone .bot{left:max(16px,env(safe-area-inset-left));right:auto;top:calc(max(12px,env(safe-area-inset-top)) + 52px);bottom:auto;transform:none}.is-phone .bars{width:min(230px,46vw)}.is-phone #combo b{font-size:28px}
+.is-phone .pane .btn.sm{padding:8px 13px}.is-phone .bagp .btn.sm{padding:6px 10px}
+@media(orientation:landscape){.is-phone .tr{flex-direction:row-reverse}.is-phone .tr .col{flex-direction:row}.is-phone #toasts{top:auto;bottom:12px;left:50%;transform:translateX(-50%)}.is-phone #better{top:112px;left:max(16px,env(safe-area-inset-left))}.is-phone #prompt{bottom:26%}.is-phone #boss{width:34vw;top:14px}.is-phone #boss span{font-size:13px}}
+.is-pad #tbs{transform:scale(1.36);right:18px;bottom:34px}.is-pad #rest{left:150px;bottom:150px}.is-pad #joy,.is-pad #rest{width:164px;height:164px}.is-pad #joy i,.is-pad #rest i{width:68px;height:68px;margin:-34px}
+.is-pad .tl{left:26px;top:22px}.is-pad .tl b{font-size:21px}.is-pad .tl .row{font-size:16px}.is-pad .tr{right:26px;top:22px;gap:14px}.is-pad .ib{width:58px;height:58px;font-size:16px}.is-pad #mini{width:176px;height:176px}
+.is-pad .bot{left:50%;right:auto;top:auto;bottom:20px;transform:translateX(-50%)}.is-pad .bars{width:min(420px,38vw)}.is-pad .bar{height:24px}.is-pad .bar span{font-size:15px;line-height:24px}.is-pad .bar.xp{height:8px}
+.is-pad #prompt{bottom:120px;font-size:18px;padding:12px 20px}.is-pad #relics{display:flex}.is-pad #toasts{left:26px;top:auto;bottom:300px}.is-pad .toast{font-size:15px;max-width:340px}.is-pad #better{left:26px;top:150px;width:260px}.is-pad #boss{top:26px;width:44vw}
+.is-pad .btn{font-size:17px;padding:12px 20px}.is-pad .btn.sm{font-size:15px;padding:9px 15px}.is-pad .pane{font-size:16px}.is-pad .grid:not(.carry .grid){grid-template-columns:repeat(auto-fill,60px)}.is-pad .grid:not(.carry .grid) .cell{width:60px;height:60px}.is-pad .grid:not(.carry .grid) .cell img{width:52px;height:52px}
+@media(min-width:760px){.is-pad .bagp{--c:clamp(38px,min(5.6vw,5.6dvh),58px);width:min(1080px,100%);font-size:14px}.is-pad .bagp .btn.sm{font-size:14px;padding:7px 12px}.is-pad .tbox{width:min(500px,100%)}}
+@media(orientation:portrait){.is-pad .bot{top:auto;bottom:24px}.is-pad .bars{width:36vw}.is-pad #boss{top:230px;width:64vw}.is-pad #prompt{bottom:30%}.is-pad #toasts{top:170px;bottom:auto}.is-pad #better{top:330px}}
+@media(orientation:portrait){.is-phone .tl{max-width:calc(100vw - 184px)}.is-phone .tl b{font-size:13px}.is-phone .tl .row{flex-wrap:wrap;gap:0 10px;font-size:12px}.is-phone #kl{display:none}.is-phone .bars{width:calc(100vw - 196px)}.is-phone #toasts{top:auto;bottom:250px}}
+@media(orientation:landscape){.is-phone #prompt{bottom:128px}.is-phone .toast:nth-last-child(n+3){display:none}}
+@media(orientation:landscape) and (max-height:520px){#title{padding-top:12px;padding-bottom:12px}.tbox{gap:8px}.tbox .logo canvas{height:44px;width:auto}.hero img{width:40px;margin-bottom:3px}.hero{padding:5px 3px}.hero small{display:none}.hd{font-size:12px;line-height:1.4}.menu{gap:10px}.menu .btn{padding:7px 6px;font-size:14px}.menu small{display:none}
+.is-phone .bagp{max-height:calc(100dvh - 12px)}.is-phone #modal:has(.bagp){padding:6px}.is-phone .bagp .vw{display:block;margin-left:auto}.is-phone .bagp .vw+.x{margin-left:0}.is-phone .bagp .sub{display:none}.is-phone .bagp[data-v=s] .sub{display:block}.is-phone .bagp[data-v=s] .arms{display:none}}
+@media(orientation:landscape) and (max-height:520px){.tbox .logo canvas{object-fit:contain;object-position:left}.hd b{margin-left:7px}}
+@media(orientation:portrait){.is-phone #toasts{top:270px;bottom:auto}}
+.is-touch #hud{z-index:4}
